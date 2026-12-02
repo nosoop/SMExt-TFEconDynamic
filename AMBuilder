@@ -30,6 +30,8 @@ for sdk_name in Extension.sdks:
     if not cxx.target.arch in sdk['platforms'][cxx.target.platform]:
       continue
 
+    print(cxx.cxxflags)
     binary = Extension.HL2ExtConfig(project, builder, cxx, projectName + '.ext.' + sdk['extension'], sdk)
+    print(binary.compiler.cxxflags)
 
 Extension.extensions += builder.Add(project)
