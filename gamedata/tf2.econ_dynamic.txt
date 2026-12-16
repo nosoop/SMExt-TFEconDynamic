@@ -6,24 +6,24 @@
 		{
 			"CEconItemSchema::m_mapAttributes"
 			{
-				"linux"		"472"
-				"linux64"	"632"
-				"windows"	"472"
-				"windows64"	"632"
-			}
-			"CEconItemSchema::m_mapAttributeNames"
-			{
 				"linux"		"508"
 				"linux64"	"680"
 				"windows"	"508"
 				"windows64"	"680"
 			}
-			"CEconItemSchema::m_vecAttributeDefinitions"
+			"CEconItemSchema::m_mapAttributeNames"
 			{
 				"linux"		"544"
 				"linux64"	"728"
 				"windows"	"544"
 				"windows64"	"728"
+			}
+			"CEconItemSchema::m_vecAttributeDefinitions"
+			{
+				"linux"		"580"
+				"linux64"	"776"
+				"windows"	"580"
+				"windows64"	"776"
 			}
 		}
 		"Signatures"
