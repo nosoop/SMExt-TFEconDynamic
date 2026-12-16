@@ -23,6 +23,30 @@ to be automatically allocated to unused definition indices.
 
 [release]: https://github.com/nosoop/SMExt-TFEconDynamic/releases
 
+
+## Plugin String Type
+
+Dynamic attributes can opt into an extension-managed string table by setting their
+`attribute_type` to `plugin_string`:
+
+```sourcepawn
+TF2EconDynAttribute strtest = new TF2EconDynAttribute();
+strtest.SetName("benchmark native string");
+strtest.SetClass("mycustom.string");
+strtest.SetCustom("attribute_type", "plugin_string");
+strtest.Register();
+```
+
+Values for this type are stored as a 32-bit string table index in the runtime
+`CAttributeList` entry, rather than a heap-allocated `CAttribute_String`.  The type
+reports gameplay/network support so `CAttributeList::IterateAttributes` will visit
+it, and iteration synthesizes a native `CAttribute_String` view so string attribute
+hooks (such as `TF2Attrib_HookValueString`) continue to work.
+
+Use `TF2Attrib_SetFromStringValue` to write values.  The raw attribute value is the
+table index rather than a `CAttribute_String*`, so `TF2Attrib_UnsafeGetStringValue`
+is not suitable for resolving it directly.
+
 ## Plugin Example
 
 ```sourcepawn

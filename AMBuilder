@@ -7,6 +7,7 @@ projectName = 'tf2econdynamic'
 sourceFiles = [
   'mmsplugin.cpp',
   'econmanager.cpp',
+  'pluginstring.cpp',
   'natives.cpp',
 ]
 

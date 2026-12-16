@@ -38,6 +38,29 @@ typedef bool (__cdecl *CEconItemAttributeInitFromKV_fn)(CEconItemAttributeDefini
 #endif
 CEconItemAttributeInitFromKV_fn fnItemAttributeInitFromKV = nullptr;
 
+static void RefreshNativeStringAttributeType() {
+	if (!g_SchemaAttributes) {
+		return;
+	}
+
+	const CEconItemAttributeDefinition *pStringDef = nullptr;
+	FOR_EACH_MAP_FAST((*g_SchemaAttributes), i) {
+		const CEconItemAttributeDefinition &def = (*g_SchemaAttributes)[i];
+		if (!def.m_KeyValues || !def.m_AttributeType) {
+			continue;
+		}
+
+		const char *pszAttrType = def.m_KeyValues->GetString("attribute_type", NULL);
+		if (pszAttrType && stricmp(pszAttrType, "string") == 0) {
+			pStringDef = &def;
+			break;
+		}
+	}
+
+	g_PluginStringAttributeType.SetNativeStringContext(
+			pStringDef, pStringDef ? pStringDef->m_AttributeType : nullptr);
+}
+
 bool CEconManager::Init(char *error, size_t maxlength) {
 	// get the base address of the server
 	
@@ -69,6 +92,7 @@ bool CEconManager::Init(char *error, size_t maxlength) {
 	g_SchemaAttributes = reinterpret_cast<AttributeMap*>(fnGetEconItemSchema() + g_iOffsM_Attributes);
 	g_SchemaAttributeNameIndex = reinterpret_cast<AttributeNameMap*>(fnGetEconItemSchema() + g_iOffsM_AttributeNameIndex);
 	g_SchemaAttributeVector = reinterpret_cast<AttributeVector*>(fnGetEconItemSchema() + g_iOffsM_AttributeVector);
+	RefreshNativeStringAttributeType();
 	return true;
 }
 
@@ -123,9 +147,26 @@ bool CEconManager::InsertOrReplaceAttribute(KeyValues *pAttribKV) {
 	// one could also add this data into the file itself, but this leaves less room for error
 	attribute->SetBool("injected", true);
 	
+	const char *pszAttrType = attribute->GetString("attribute_type", NULL);
+	const bool usePluginStringType = pszAttrType &&
+			stricmp(pszAttrType, PluginStringAttributeType::GetTypeName()) == 0;
+	if (usePluginStringType) {
+		// BInitFromKV resolves the type through CEconItemSchema::GetAttributeType(),
+		// which doesn't know about plugin_string.  Initialize with a valid placeholder
+		// type, then swap the type pointer below.
+		attribute->SetString("attribute_type", "float");
+	}
+
 	CEconItemAttributeDefinition def;
 	fnItemAttributeInitFromKV(&def, attribute, nullptr);
-	
+
+	if (usePluginStringType) {
+		if (def.m_KeyValues) {
+			def.m_KeyValues->SetString("attribute_type", PluginStringAttributeType::GetTypeName());
+		}
+		def.m_AttributeType = &g_PluginStringAttributeType;
+	}
+
 	// TODO verify that this doesn't leak, or just shrug it off
 	auto insertedIndex = g_SchemaAttributes->InsertOrReplace(attrdef, def);
 	
@@ -206,6 +247,7 @@ bool CEconManager::RegisterAttribute(KeyValues* pAttribKV) {
 }
 
 void CEconManager::InstallAttributes() {
+	RefreshNativeStringAttributeType();
 	for (const auto& pair : m_RegisteredAttributes) {
 		InsertOrReplaceAttribute(pair.second);
 	}
