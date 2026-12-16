@@ -46,6 +46,10 @@ methodmap TF2EconDynAttribute < Handle {
 	 * 
 	 * Note that "injected" is a key reserved by the plugin that is set to 1 when registered,
 	 * overriding any other values set.
+	 *
+	 * Set "attribute_type" to "plugin_string" to use the extension-managed string table.
+	 * Values are stored as 32-bit string table indices in runtime attribute lists and are
+	 * exposed to native string attribute hooks such as TF2Attrib_HookValueString.
 	 * 
 	 * The game has set other keys in the schema in the past, and it may use new ones in the
 	 * future.

@@ -11,7 +11,7 @@
 #include <utlstring.h>
 #include <KeyValues.h>
 
-class ISchemaAttributeType;
+#include "pluginstring.h"
 
 // this may need to be updated in the future
 class CEconItemAttributeDefinition
